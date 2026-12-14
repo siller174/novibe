@@ -3,7 +3,8 @@
     "nv-plugins": {
       "source": {
         "source": "github",
-        "repo": "novibe-org/novibe"
+        "repo": "siller174/novibe",
+        "ref": "local/all-fixes"
       }
     }
   },

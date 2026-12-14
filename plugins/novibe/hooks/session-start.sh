@@ -14,7 +14,6 @@ change needs none.
 TEXT
 
 plugin=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json")
-plugin=${plugin%%+*} # a local build (0.16.0+local.1) installs the guard rails of its release
 installed=$(cat "$project/.githooks/VERSION" 2>/dev/null || true)
 if [ -z "$installed" ]; then
   echo "Its guard rails are not installed. Propose that the driver run \`/novibe:scaffold\` first."

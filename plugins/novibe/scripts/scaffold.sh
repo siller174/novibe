@@ -3,20 +3,21 @@ set -eu
 
 root=${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}
 version=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$root/.claude-plugin/plugin.json")
-version=${version%%+*} # a local build (0.16.0+local.1) installs the guard rails of its release
 installed=$(cat .githooks/VERSION 2>/dev/null || true)
 release=$(mktemp -d "${TMPDIR:-/tmp}/novibe.XXXXXX")
 previous=$(mktemp -d "${TMPDIR:-/tmp}/novibe.XXXXXX")
 trap 'rm -rf "$release" "$previous"' EXIT
 
 fetch() {
-  curl -fsSL "https://codeload.github.com/novibe-org/novibe/tar.gz/refs/tags/v$1" |
+  # Our builds are tagged in siller174/novibe; an official release it lacks comes from novibe-org.
+  { curl -fsSL "https://codeload.github.com/siller174/novibe/tar.gz/refs/tags/v$1" 2>/dev/null ||
+    curl -fsSL "https://codeload.github.com/novibe-org/novibe/tar.gz/refs/tags/v$1"; } |
     tar -xz -C "$2" --strip-components=1
   cat >"$2/.claude/settings.json" <<JSON
 {
   "extraKnownMarketplaces": {
     "nv-plugins": {
-      "source": { "source": "github", "repo": "novibe-org/novibe", "ref": "v$1" }
+      "source": { "source": "github", "repo": "siller174/novibe", "ref": "v$1" }
     }
   },
   "enabledPlugins": {
