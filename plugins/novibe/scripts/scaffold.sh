@@ -3,6 +3,7 @@ set -eu
 
 root=${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}
 version=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$root/.claude-plugin/plugin.json")
+version=${version%%+*} # a local build (0.16.0+local.1) installs the guard rails of its release
 installed=$(cat .githooks/VERSION 2>/dev/null || true)
 release=$(mktemp -d "${TMPDIR:-/tmp}/novibe.XXXXXX")
 previous=$(mktemp -d "${TMPDIR:-/tmp}/novibe.XXXXXX")
