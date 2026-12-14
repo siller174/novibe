@@ -10,14 +10,18 @@ trap 'rm -rf "$release" "$previous"' EXIT
 
 fetch() {
   # Our builds are tagged in siller174/novibe; an official release it lacks comes from novibe-org.
-  { curl -fsSL "https://codeload.github.com/siller174/novibe/tar.gz/refs/tags/v$1" 2>/dev/null ||
-    curl -fsSL "https://codeload.github.com/novibe-org/novibe/tar.gz/refs/tags/v$1"; } |
-    tar -xz -C "$2" --strip-components=1
+  repo=siller174/novibe
+  curl -fsSL "https://codeload.github.com/$repo/tar.gz/refs/tags/v$1" -o "$2.tgz" 2>/dev/null || {
+    repo=novibe-org/novibe
+    curl -fsSL "https://codeload.github.com/$repo/tar.gz/refs/tags/v$1" -o "$2.tgz"
+  }
+  tar -xz -C "$2" --strip-components=1 -f "$2.tgz"
+  rm -f "$2.tgz"
   cat >"$2/.claude/settings.json" <<JSON
 {
   "extraKnownMarketplaces": {
     "nv-plugins": {
-      "source": { "source": "github", "repo": "siller174/novibe", "ref": "v$1" }
+      "source": { "source": "github", "repo": "$repo", "ref": "v$1" }
     }
   },
   "enabledPlugins": {
