@@ -20,7 +20,7 @@ rules are set to them (`ADRS_DIR`, the lint's id pattern, or its required tag of
 name none), never the other way round.
 
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
-   TypeScript), the package manager from the lockfile, and the tools already in use: linter,
+   TypeScript, `go.mod` Go, `Cargo.toml` Rust), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files
    (`.novibe.yml`, `.githooks/`). Its profile is in `references/languages/<language>.md`; none for
    this language? Pick the Gherkin runner for the test framework the repository already has (one it
