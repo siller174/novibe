@@ -48,8 +48,9 @@ if [ -n "$installed" ] && [ "$installed" != "$version" ]; then
   fetch "$installed" "$previous"
 fi
 
-# This build's .claude/settings.json names the fork: it stays on this machine, excluded in
-# .git/info/exclude, and a copy the repository already tracks is left as it is.
+# This build's guard rails (.githooks/) and .claude/settings.json, which names the fork, stay on
+# this machine: excluded in .git/info/exclude, and a copy the repository already tracks is left as
+# it is. $2 is the exclude pattern, the file itself by default.
 local_only() {
   if git ls-files --error-unmatch "$1" >/dev/null 2>&1; then
     echo "tracked $1: left as it is; this build's copy stays local, never committed"
@@ -57,7 +58,7 @@ local_only() {
   fi
   exclude=$(git rev-parse --git-path info/exclude)
   mkdir -p "$(dirname "$exclude")"
-  grep -qxF "/$1" "$exclude" 2>/dev/null || echo "/$1" >>"$exclude"
+  grep -qxF "${2:-/$1}" "$exclude" 2>/dev/null || echo "${2:-/$1}" >>"$exclude"
 }
 
 place() {
@@ -73,7 +74,7 @@ place() {
   else
     echo "differs $1"
   fi
-  if [ "$1" = .claude/settings.json ]; then
+  if [ "${2:-}" = local ]; then
     echo "local $1: excluded in $(git rev-parse --git-path info/exclude), never committed"
   elif git check-ignore -q "$1"; then
     echo "ignored $1: git ignores it, so it would never be committed; \`git check-ignore -v $1\` names the rule, and !$1 in .gitignore unignores it"
@@ -82,12 +83,12 @@ place() {
 
 echo "release v$version${installed:+, installed v$installed}"
 for file in $(cd "$release" && find .githooks -type f | sort); do
-  place "$file"
+  local_only "$file" /.githooks/ && place "$file" local
 done
 place .gherkin-lintrc
 place .madrlintrc.json
 place .github/workflows/security-audit.yml
 place .github/workflows/architecture-diff.yml
-local_only .claude/settings.json && place .claude/settings.json
+local_only .claude/settings.json && place .claude/settings.json local
 place .novibe.yml
 git config core.hooksPath .githooks

@@ -47,8 +47,8 @@ name none), never the other way round.
    (the same already), `updated` (unchanged since an older release, now replaced), or `differs`
    (changed in this repository) — show the driver the diff and ask which stays. A line `ignored`
    names a file git would never commit: unignore it in `.gitignore`, or it is lost. A line `local`
-   or `tracked` is `.claude/settings.json`, which names this fork's build: it stays on this machine
-   and is never committed. A hook
+   or `tracked` is a guard in `.githooks/` or `.claude/settings.json`, which are this fork's build:
+   they stay on this machine and are never committed. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as
    [the conventions](https://github.com/novibe-org/novibe/blob/main/docs/conventions/README.md#adopting)
    say, and drop the `SessionStart` hook from `.claude/settings.json`.
